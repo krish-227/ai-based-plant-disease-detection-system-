@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Result - PlantGuard AI{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold"><i class="fas fa-image me-2 text-success"></i>Uploaded Image</div>
+            <div class="card-body text-center">
+                <img src="{{ url_for('static', filename='uploads/' + pred.image_path) }}"
+                     class="img-fluid rounded" style="max-height:350px;" alt="Plant Image">
+                <p class="text-muted mt-2 small">Analyzed on {{ pred.created_at.strftime('%d %B %Y, %I:%M %p') }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header {% if pred.is_healthy %}bg-success{% else %}bg-danger{% endif %} text-white fw-bold">
+                <i class="fas {% if pred.is_healthy %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %} me-2"></i>
+                Detection Result
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <p class="text-muted mb-1">Plant</p>
+                        <h5 class="fw-bold">{{ pred.plant_name }}</h5>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1">Status</p>
+                        {% if pred.is_healthy %}
+                        <span class="badge bg-success fs-6">Healthy</span>
+                        {% else %}
+                        <span class="badge bg-danger fs-6">{{ pred.disease_name }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <p class="text-muted mb-1 fw-bold">Confidence Score</p>
+                <div class="progress mb-1" style="height:20px;">
+                    <div class="progress-bar {% if pred.confidence_score > 70 %}bg-success{% elif pred.confidence_score > 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                         style="width:{{ pred.confidence_score }}%">
+                        {{ pred.confidence_score }}%
+                    </div>
+                </div>
+                <small class="text-muted">Model confidence: {{ pred.confidence_score }}%</small>
+            </div>
+        </div>
+
+        {% if disease_info %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold"><i class="fas fa-info-circle me-2 text-info"></i>Disease Information</div>
+            <div class="card-body">
+                <p>{{ disease_info.description }}</p>
+                {% if disease_info.symptoms %}
+                <h6 class="fw-bold text-danger"><i class="fas fa-exclamation me-1"></i>Symptoms</h6>
+                <p>{{ disease_info.symptoms }}</p>
+                {% endif %}
+                {% if disease_info.causes %}
+                <h6 class="fw-bold text-warning"><i class="fas fa-bug me-1"></i>Causes</h6>
+                <p>{{ disease_info.causes }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold"><i class="fas fa-medkit me-2 text-success"></i>Treatment & Prevention</div>
+            <div class="card-body">
+                {% if disease_info.treatment %}
+                <h6 class="fw-bold text-success"><i class="fas fa-pills me-1"></i>Treatment</h6>
+                <p>{{ disease_info.treatment }}</p>
+                {% endif %}
+                {% if disease_info.prevention %}
+                <h6 class="fw-bold text-primary"><i class="fas fa-shield-alt me-1"></i>Prevention</h6>
+                <p>{{ disease_info.prevention }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold"><i class="fas fa-star me-2 text-warning"></i>Rate This Prediction</div>
+            <div class="card-body">
+                {% if pred.feedback %}
+                <p class="text-success"><i class="fas fa-check me-2"></i>Feedback already submitted. Thank you!</p>
+                {% else %}
+                <form method="POST" action="{{ url_for('prediction.submit_feedback', prediction_id=pred.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Was this prediction correct?</label>
+                        <div>
+                            <input type="radio" name="is_correct" value="true" id="correct" required>
+                            <label for="correct" class="me-3">Yes, correct</label>
+                            <input type="radio" name="is_correct" value="false" id="incorrect">
+                            <label for="incorrect">No, incorrect</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rating (1-5)</label>
+                        <select name="rating" class="form-select">
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Good</option>
+                            <option value="3">⭐⭐⭐ Average</option>
+                            <option value="2">⭐⭐ Poor</option>
+                            <option value="1">⭐ Very Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Comment (optional)</label>
+                        <textarea name="comment" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Submit Feedback</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('prediction.upload') }}" class="btn btn-success">
+                <i class="fas fa-upload me-2"></i>New Detection
+            </a>
+            <a href="{{ url_for('expert.request_consultation') }}" class="btn btn-outline-primary">
+                <i class="fas fa-user-md me-2"></i>Ask Expert
+            </a>
+            <a href="{{ url_for('prediction.history') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-history me-2"></i>History
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

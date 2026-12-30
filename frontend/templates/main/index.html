@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}PlantGuard AI - Plant Disease Detection{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <i class="fas fa-leaf fa-5x text-success mb-4"></i>
+    <h1 class="fw-bold display-4">PlantGuard AI</h1>
+    <p class="lead text-muted">AI-Based Plant Disease Detection System</p>
+    <p class="text-muted mb-4">Upload a leaf image and get instant disease detection powered by deep learning.</p>
+    <div class="d-flex justify-content-center gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg px-5">
+            <i class="fas fa-user-plus me-2"></i>Get Started
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success btn-lg px-5">
+            <i class="fas fa-sign-in-alt me-2"></i>Login
+        </a>
+    </div>
+</div>
+<div class="row g-4 mt-4">
+    <div class="col-md-4 text-center">
+        <i class="fas fa-upload fa-3x text-success mb-3"></i>
+        <h5 class="fw-bold">Upload Image</h5>
+        <p class="text-muted">Simply upload a photo of your plant leaf</p>
+    </div>
+    <div class="col-md-4 text-center">
+        <i class="fas fa-brain fa-3x text-success mb-3"></i>
+        <h5 class="fw-bold">AI Analysis</h5>
+        <p class="text-muted">Our deep learning model analyzes the image instantly</p>
+    </div>
+    <div class="col-md-4 text-center">
+        <i class="fas fa-medkit fa-3x text-success mb-3"></i>
+        <h5 class="fw-bold">Get Treatment</h5>
+        <p class="text-muted">Receive disease info and treatment recommendations</p>
+    </div>
+</div>
+{% endblock %}

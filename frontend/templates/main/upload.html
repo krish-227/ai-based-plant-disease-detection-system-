@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Detect Disease - PlantGuard AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Plant Leaf Image</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Select Leaf Image</label>
+                        <div class="upload-area border-2 border-dashed rounded p-5 text-center" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                            <p class="text-muted">Drag & drop or click to select image</p>
+                            <p class="small text-muted">Supported: JPG, JPEG, PNG (Max 16MB)</p>
+                            <input type="file" name="image" id="imageInput" class="d-none" accept=".jpg,.jpeg,.png" required>
+                            <button type="button" class="btn btn-outline-success" onclick="document.getElementById('imageInput').click()">
+                                Choose Image
+                            </button>
+                        </div>
+                        <div id="imagePreview" class="mt-3 text-center d-none">
+                            <img id="previewImg" src="" class="img-fluid rounded" style="max-height:300px;">
+                            <p class="mt-2 text-muted" id="fileName"></p>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Tips for best results:</strong>
+                        <ul class="mb-0 mt-1">
+                            <li>Use clear, well-lit images</li>
+                            <li>Focus on the affected leaf area</li>
+                            <li>Avoid blurry or dark images</li>
+                        </ul>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 btn-lg" id="submitBtn">
+                        <i class="fas fa-search me-2"></i>Analyze Image
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('imagePreview').classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+    document.getElementById('submitBtn').disabled = true;
+});
+</script>
+{% endblock %}

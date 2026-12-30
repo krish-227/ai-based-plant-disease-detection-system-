@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - PlantGuard AI{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h4 class="fw-bold"><i class="fas fa-home me-2 text-success"></i>Welcome, {{ current_user.full_name or current_user.username }}!</h4>
+        <p class="text-muted">Role: <span class="badge bg-success">{{ current_user.role | capitalize }}</span></p>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('prediction.upload') }}" class="btn btn-success">
+            <i class="fas fa-upload me-2"></i>Detect Disease Now
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-microscope fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ total_predictions }}</h3>
+                <p class="mb-0">Total Predictions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-seedling fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ plants | length }}</h3>
+                <p class="mb-0">Supported Plants</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-bell fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ unread_notifications }}</h3>
+                <p class="mb-0">Notifications</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-user-md fa-2x mb-2"></i>
+                <h3 class="fw-bold">Expert</h3>
+                <p class="mb-0"><a href="{{ url_for('expert.request_consultation') }}" class="text-white">Request Help</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">
+                <i class="fas fa-history me-2 text-success"></i>Recent Predictions
+            </div>
+            <div class="card-body">
+                {% if recent_predictions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Plant</th><th>Disease</th><th>Confidence</th><th>Date</th><th></th></tr></thead>
+                        <tbody>
+                        {% for pred in recent_predictions %}
+                        <tr>
+                            <td>{{ pred.plant_name }}</td>
+                            <td>
+                                {% if pred.is_healthy %}
+                                <span class="badge bg-success">Healthy</span>
+                                {% else %}
+                                <span class="badge bg-danger">{{ pred.disease_name }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="progress" style="height:8px;">
+                                    <div class="progress-bar bg-success" style="width:{{ pred.confidence_score }}%"></div>
+                                </div>
+                                <small>{{ pred.confidence_score }}%</small>
+                            </td>
+                            <td><small>{{ pred.created_at.strftime('%d %b %Y') }}</small></td>
+                            <td><a href="{{ url_for('prediction.result', prediction_id=pred.id) }}" class="btn btn-sm btn-outline-success">View</a></td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-leaf fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No predictions yet. Upload a plant image to get started!</p>
+                    <a href="{{ url_for('prediction.upload') }}" class="btn btn-success">Upload Image</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">
+                <i class="fas fa-seedling me-2 text-success"></i>Supported Plants
+            </div>
+            <div class="card-body">
+                {% for plant in plants %}
+                <a href="{{ url_for('main.plant_detail', plant_id=plant.id) }}" class="text-decoration-none">
+                    <div class="d-flex align-items-center mb-2 p-2 rounded hover-bg">
+                        <i class="fas fa-leaf text-success me-2"></i>
+                        <span>{{ plant.name }}</span>
+                    </div>
+                </a>
+                {% else %}
+                <p class="text-muted">No plants added yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

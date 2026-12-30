@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Plants - PlantGuard AI{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-seedling me-2 text-success"></i>Supported Plants</h4>
+<div class="row g-4">
+{% for plant in plants %}
+<div class="col-md-4">
+    <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+            <i class="fas fa-leaf fa-3x text-success mb-3"></i>
+            <h5 class="fw-bold">{{ plant.name }}</h5>
+            <p class="text-muted small">{{ plant.scientific_name or '' }}</p>
+            <p class="text-muted">{{ plant.description[:100] + '...' if plant.description and plant.description|length > 100 else plant.description or 'No description available.' }}</p>
+            <a href="{{ url_for('main.plant_detail', plant_id=plant.id) }}" class="btn btn-outline-success btn-sm">View Diseases</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="col-12 text-center py-5">
+    <i class="fas fa-seedling fa-3x text-muted mb-3"></i>
+    <p class="text-muted">No plants added yet. Admin can add plants from the dashboard.</p>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

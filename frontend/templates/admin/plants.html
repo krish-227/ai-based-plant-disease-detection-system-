@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Manage Plants{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold"><i class="fas fa-seedling me-2 text-success"></i>Manage Plants</h4>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPlantModal">
+        <i class="fas fa-plus me-2"></i>Add Plant
+    </button>
+</div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-success"><tr><th>#</th><th>Name</th><th>Scientific Name</th><th>Description</th><th>Added</th></tr></thead>
+            <tbody>
+            {% for plant in plants %}
+            <tr>
+                <td>{{ plant.id }}</td>
+                <td class="fw-bold">{{ plant.name }}</td>
+                <td class="fst-italic text-muted">{{ plant.scientific_name or '-' }}</td>
+                <td>{{ plant.description[:80] + '...' if plant.description and plant.description|length > 80 else plant.description or '-' }}</td>
+                <td><small>{{ plant.created_at.strftime('%d %b %Y') }}</small></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted">No plants added yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addPlantModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Add New Plant</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Plant Name *</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Scientific Name</label>
+                        <input type="text" name="scientific_name" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Add Plant</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

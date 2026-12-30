@@ -1,0 +1,16 @@
+# Environment variables
+backend/.env
+
+# Python virtual environment
+backend/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Dataset
+backend/dataset/
+
+# Model files (if large)
+*.h5
+*.keras

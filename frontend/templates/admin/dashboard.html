@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-cog me-2 text-success"></i>Admin Dashboard</h4>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-2">
+        <div class="card bg-success text-white text-center shadow-sm">
+            <div class="card-body"><h3>{{ stats.total_users }}</h3><small>Total Users</small></div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-primary text-white text-center shadow-sm">
+            <div class="card-body"><h3>{{ stats.total_predictions }}</h3><small>Predictions</small></div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-info text-white text-center shadow-sm">
+            <div class="card-body"><h3>{{ stats.total_plants }}</h3><small>Plants</small></div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-warning text-white text-center shadow-sm">
+            <div class="card-body"><h3>{{ stats.total_diseases }}</h3><small>Diseases</small></div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-secondary text-white text-center shadow-sm">
+            <div class="card-body"><h3>{{ stats.farmers }}</h3><small>Farmers</small></div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-dark text-white text-center shadow-sm">
+            <div class="card-body"><h3>{{ stats.experts }}</h3><small>Experts</small></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-success w-100 py-3">
+            <i class="fas fa-users fa-2x d-block mb-2"></i>Manage Users
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.plants') }}" class="btn btn-outline-info w-100 py-3">
+            <i class="fas fa-seedling fa-2x d-block mb-2"></i>Manage Plants
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.diseases') }}" class="btn btn-outline-danger w-100 py-3">
+            <i class="fas fa-bug fa-2x d-block mb-2"></i>Manage Diseases
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.model_performance') }}" class="btn btn-outline-warning w-100 py-3">
+            <i class="fas fa-chart-bar fa-2x d-block mb-2"></i>Model Performance
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Recent Predictions</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead><tr><th>User</th><th>Plant</th><th>Disease</th><th>Confidence</th><th>Date</th></tr></thead>
+                        <tbody>
+                        {% for pred in recent_predictions %}
+                        <tr>
+                            <td>{{ pred.user.username }}</td>
+                            <td>{{ pred.plant_name }}</td>
+                            <td>{% if pred.is_healthy %}<span class="badge bg-success">Healthy</span>{% else %}<span class="badge bg-danger">{{ pred.disease_name }}</span>{% endif %}</td>
+                            <td>{{ pred.confidence_score }}%</td>
+                            <td><small>{{ pred.created_at.strftime('%d %b %Y') }}</small></td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Recent Users</div>
+            <div class="card-body">
+                {% for user in recent_users %}
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fas fa-user-circle fa-2x text-success me-2"></i>
+                    <div>
+                        <div class="fw-bold">{{ user.username }}</div>
+                        <small class="text-muted">{{ user.role | capitalize }} · {{ user.created_at.strftime('%d %b') }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

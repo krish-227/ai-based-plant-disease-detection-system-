@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block title %}Model Performance{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-chart-bar me-2 text-success"></i>Model Performance Evaluation</h4>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-success text-white text-center shadow-sm">
+            <div class="card-body">
+                <i class="fas fa-brain fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ model_val_accuracy }}%</h3>
+                <p class="mb-0">Training Val. Accuracy</p>
+                <small>{{ num_classes }} classes</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white text-center shadow-sm">
+            <div class="card-body">
+                <i class="fas fa-bullseye fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ accuracy }}%</h3>
+                <p class="mb-0">User Feedback Accuracy</p>
+                <small>{{ correct }}/{{ feedbacks|length }} correct</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white text-center shadow-sm">
+            <div class="card-body">
+                <i class="fas fa-microscope fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ total }}</h3>
+                <p class="mb-0">Total Predictions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white text-center shadow-sm">
+            <div class="card-body">
+                <i class="fas fa-comments fa-2x mb-2"></i>
+                <h3 class="fw-bold">{{ feedbacks|length }}</h3>
+                <p class="mb-0">Total Feedback</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Prediction Accuracy</div>
+            <div class="card-body"><canvas id="accuracyChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Feedback Ratings</div>
+            <div class="card-body"><canvas id="ratingChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Precision / Recall / F1</div>
+            <div class="card-body"><canvas id="metricsChart" height="220"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Class Metrics Table -->
+{% if metrics %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold"><i class="fas fa-table me-2 text-primary"></i>Per-Class Metrics (from User Feedback)</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead class="table-primary">
+                    <tr><th>Disease</th><th>Precision %</th><th>Recall %</th><th>F1-Score %</th><th>Samples</th></tr>
+                </thead>
+                <tbody>
+                {% for m in metrics %}
+                <tr>
+                    <td>{{ m.label }}</td>
+                    <td>
+                        <div class="progress" style="height:16px;">
+                            <div class="progress-bar bg-primary" style="width:{{ m.precision }}%">{{ m.precision }}%</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="progress" style="height:16px;">
+                            <div class="progress-bar bg-info" style="width:{{ m.recall }}%">{{ m.recall }}%</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="progress" style="height:16px;">
+                            <div class="progress-bar bg-success" style="width:{{ m.f1 }}%">{{ m.f1 }}%</div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-secondary">{{ m.count }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Confusion Matrix -->
+{% if conf_labels %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold"><i class="fas fa-th me-2 text-danger"></i>Confusion Matrix (Top Classes)</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm text-center" style="font-size:0.8rem;">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Actual \ Predicted</th>
+                        {% for l in conf_labels %}<th>{{ l[:12] }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for i, row in enumerate(conf_matrix) %}
+                <tr>
+                    <td class="fw-bold table-secondary">{{ conf_labels[i][:12] }}</td>
+                    {% for j, val in enumerate(row) %}
+                    <td class="{% if i == j %}bg-success text-white{% elif val > 0 %}bg-danger text-white{% endif %}">
+                        {{ val }}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">Green = correct predictions, Red = misclassifications</small>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Feedback Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">Recent Feedback</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-success">
+                    <tr><th>#</th><th>Prediction ID</th><th>Rating</th><th>Correct?</th><th>Comment</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                {% for fb in feedbacks %}
+                <tr>
+                    <td>{{ fb.id }}</td>
+                    <td>#{{ fb.prediction_id }}</td>
+                    <td>{{ '⭐' * fb.rating if fb.rating else '-' }}</td>
+                    <td>
+                        {% if fb.is_correct %}<span class="badge bg-success">Yes</span>
+                        {% else %}<span class="badge bg-danger">No</span>{% endif %}
+                    </td>
+                    <td>{{ fb.comment or '-' }}</td>
+                    <td><small>{{ fb.created_at.strftime('%d %b %Y') }}</small></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">No feedback yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const correct = {{ correct }};
+const total = {{ feedbacks_json|length }};
+const feedbacks = {{ feedbacks_json | tojson }};
+
+new Chart(document.getElementById('accuracyChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Correct', 'Incorrect'],
+        datasets: [{ data: [correct, total - correct], backgroundColor: ['#198754','#dc3545'] }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+const ratings = [1,2,3,4,5].map(r => feedbacks.filter(f => f.rating === r).length);
+new Chart(document.getElementById('ratingChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: ['1★','2★','3★','4★','5★'],
+        datasets: [{ label: 'Count', data: ratings, backgroundColor: ['#dc3545','#fd7e14','#ffc107','#0dcaf0','#198754'] }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+const metrics = {{ metrics | tojson }};
+new Chart(document.getElementById('metricsChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: metrics.map(m => m.label.substring(0,10)),
+        datasets: [
+            { label: 'Precision', data: metrics.map(m => m.precision), backgroundColor: '#0d6efd' },
+            { label: 'Recall',    data: metrics.map(m => m.recall),    backgroundColor: '#0dcaf0' },
+            { label: 'F1-Score',  data: metrics.map(m => m.f1),        backgroundColor: '#198754' }
+        ]
+    },
+    options: { responsive: true, scales: { y: { max: 100 } } }
+});
+</script>
+{% endblock %}

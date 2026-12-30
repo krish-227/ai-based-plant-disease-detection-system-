@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}All Predictions{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-microscope me-2 text-success"></i>All Predictions</h4>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-success">
+                    <tr><th>#</th><th>User</th><th>Plant</th><th>Disease</th><th>Confidence</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                {% for pred in predictions.items %}
+                <tr>
+                    <td>{{ pred.id }}</td>
+                    <td>{{ pred.user.username }}</td>
+                    <td>{{ pred.plant_name }}</td>
+                    <td>
+                        {% if pred.is_healthy %}
+                        <span class="badge bg-success">Healthy</span>
+                        {% else %}
+                        <span class="badge bg-danger">{{ pred.disease_name }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ pred.confidence_score }}%</td>
+                    <td><small>{{ pred.created_at.strftime('%d %b %Y') }}</small></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if predictions.has_prev %}
+                <li class="page-item"><a class="page-link" href="?page={{ predictions.prev_num }}">Previous</a></li>
+                {% endif %}
+                {% if predictions.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ predictions.next_num }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endblock %}

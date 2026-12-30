@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold"><i class="fas fa-history me-2 text-success"></i>Prediction History</h4>
+    <a href="{{ url_for('prediction.upload') }}" class="btn btn-success"><i class="fas fa-plus me-2"></i>New Detection</a>
+</div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if predictions.items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-success">
+                    <tr><th>#</th><th>Image</th><th>Plant</th><th>Disease</th><th>Confidence</th><th>Date</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                {% for pred in predictions.items %}
+                <tr>
+                    <td>{{ pred.id }}</td>
+                    <td><img src="{{ url_for('static', filename='uploads/' + pred.image_path) }}" width="50" height="50" class="rounded object-fit-cover"></td>
+                    <td>{{ pred.plant_name }}</td>
+                    <td>
+                        {% if pred.is_healthy %}
+                        <span class="badge bg-success">Healthy</span>
+                        {% else %}
+                        <span class="badge bg-danger">{{ pred.disease_name }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="progress" style="height:8px;width:80px;">
+                            <div class="progress-bar bg-success" style="width:{{ pred.confidence_score }}%"></div>
+                        </div>
+                        <small>{{ pred.confidence_score }}%</small>
+                    </td>
+                    <td><small>{{ pred.created_at.strftime('%d %b %Y') }}</small></td>
+                    <td><a href="{{ url_for('prediction.result', prediction_id=pred.id) }}" class="btn btn-sm btn-outline-success">View</a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if predictions.has_prev %}
+                <li class="page-item"><a class="page-link" href="?page={{ predictions.prev_num }}">Previous</a></li>
+                {% endif %}
+                {% if predictions.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ predictions.next_num }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-leaf fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No predictions yet.</p>
+            <a href="{{ url_for('prediction.upload') }}" class="btn btn-success">Start Detecting</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
